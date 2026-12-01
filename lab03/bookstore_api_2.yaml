@@ -1,0 +1,291 @@
+openapi: 3.2.0
+$self: https://www.example.com
+info:
+  title: Bookstore API
+  summary: ระบบจัดการข้อมูลหนังสือสาขาวิชา
+  version: 2.0.0
+
+servers:
+  - url: http://localhost:3001/api/v2
+    description: Local Development Server
+
+tags:
+  - name: books
+    summary: Books Management System
+    description: การเพิ่มและดึงข้อมูลหนังสือ
+
+paths:
+  /books:
+    get:
+      summary: ดึงรายการหนังสือทั้งหมด
+      operationId: getAllBooks
+      tags:
+        - books
+      responses:
+        '200':
+          description: สำเร็จ (ส่งคืนรายการหนังสือทั้งหมด)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+
+    post:
+      summary: เพิ่มหนังสือเล่มใหม่
+      operationId: createBook
+      tags:
+        - books
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        '201':
+          description: เพิ่มหนังสือสำเร็จ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: ข้อมูลที่ส่งมาไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: "INVALID_INPUT"
+                message: "กรุณาระบุชื่อหนังสือและผู้แต่งให้ถูกต้อง"
+
+  /books/{bookId}:
+    get:
+      summary: ดึงข้อมูลหนังสือตามรหัส ID
+      operationId: getBookById
+      tags:
+        - books
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          description: รหัสอ้างอิงของหนังสือ
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: สำเร็จ (พบข้อมูลหนังสือ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          description: ไม่พบหนังสือรหัสที่ระบุ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: "BOOK_NOT_FOUND"
+                message: "ไม่พบข้อมูลหนังสือรหัส ID ที่ระบุในระบบ"
+    put:
+      summary: แก้ไขข้อมูลหนังสือตามรหัส ID
+      operationId: updateBookById
+      tags:
+        - books
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          description: รหัสอ้างอิงของหนังสือ
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: สำเร็จ (แก้ไขข้อมูลหนังสือ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateResponse'
+        '400':
+          description: ข้อมูลที่ส่งมาไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: ไม่พบหนังสือรหัสที่ระบุ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: "BOOK_NOT_FOUND"
+                message: "ไม่พบข้อมูลหนังสือรหัส ID ที่ระบุในระบบ"
+    delete:
+      summary: ลบข้อมูลหนังสือตามรหัส ID
+      operationId: deleteBookById
+      tags:
+        - books
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          description: รหัสอ้างอิงของหนังสือ
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: สำเร็จ (ลบข้อมูลหนังสือ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '400':
+          description: ข้อมูลที่ส่งมาไม่ถูกต้อง
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: ไม่พบหนังสือรหัสที่ระบุ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: "BOOK_NOT_FOUND"
+                message: "ไม่พบข้อมูลหนังสือรหัส ID ที่ระบุในระบบ"
+
+components:
+  schemas:
+    # โครงสร้างข้อมูลหนังสือฉบับเต็ม
+    Book:
+      type: object
+      required:
+        - id
+        - title
+        - author
+        - description
+        - publisher
+        - pages
+        - rating
+        - stock
+        - tags
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "คู่มือเริ่มต้นเขียน OpenAPI"
+        author:
+          type: string
+          example: "สมชาย ใจดี"
+        publisher:
+          type: string
+          format: float
+          example: "RMUTTO"
+        pages:
+          type: integer
+          example: 200
+        rating:
+          type: float
+          example: 4.9
+        description:
+          type: string
+          example: "Web Application Development with PHP language and MySQL database, PHP Framework for beginning learners."
+        stock:
+          type: boolean
+          example: true
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["web", "programming", "php", "php" ]
+
+    # โครงสร้างข้อมูลสำหรับรับค่าตอนสร้างหนังสือใหม่
+    BookInput:
+      type: object
+      required:
+        - title
+        - author
+        - stock
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "คู่มือเริ่มต้นเขียน OpenAPI"
+        author:
+          type: string
+          example: "สมชาย ใจดี"
+        publisher:
+          type: string
+          format: float
+          example: "RMUTTO"
+        pages:
+          type: integer
+          example: 200
+        rating:
+          type: float
+          example: 4.9
+        description:
+          type: string
+          example: "Web Application Development with PHP language and MySQL database, PHP Framework for beginning learners."
+        stock:
+          type: boolean
+          example: true
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["web", "programming", "php", "php" ]
+
+    # โครงสร้างข้อมูลสำหรับรับค่าตอนแก้ไขหนังสือ
+    UpdateResponse:
+      type: object
+      required:
+        - message
+        - id
+      properties:
+        message:
+          type: string
+          example: "แก้ไขข้อมูลหนังสือเรียบร้อยแล้ว"
+        deletedId:
+          type: interger
+          example: 1
+
+    # โครงสร้างข้อมูลสำหรับรับค่าตอนลบหนังสือ
+    DeleteResponse:
+      type: object
+      required:
+        - message
+        - id
+      properties:
+        message:
+          type: string
+          example: "ลบข้อมูลหนังสือเรียบร้อยแล้ว"
+        deletedId:
+          type: interger
+          example: 1
+
+    # โครงสร้างมาตรฐานสำหรับแจ้งข้อผิดพลาด (Error Response)
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: รหัสข้อผิดพลาดสำหรับฝั่งระบบ (Machine-readable error code)
+          example: "ERR_BAD_REQUEST"
+        message:
+          type: string
+          description: ข้อความอธิบายสาเหตุของข้อผิดพลาด
+          example: "ข้อมูลที่ส่งมาไม่ถูกต้อง"
